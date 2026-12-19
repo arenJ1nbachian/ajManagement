@@ -20,6 +20,8 @@ model Location {
   phone            String
   setupCompletedAt DateTime?
   users            UserLocation[]
+  ownerId          String
+  owner            User            @relation(fields: [ownerId], references: [id], onDelete: Restrict)
   inventoryItems   InventoryItem[]
   issueReports     IssueReport[]
   ressources       Ressource[]
@@ -46,6 +48,7 @@ model User {
   refreshTokens        RefreshToken[]
   inviteTokens         InviteToken[]
   userPositions        UserPosition[]
+  ownedLocations       Location[]
 }
 
 // A model used for storing a newly created users invite token where it will be used for account setup.
