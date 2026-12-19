@@ -2128,6 +2128,7 @@ export namespace Prisma {
     refreshTokens: number
     inviteTokens: number
     userPositions: number
+    ownedLocations: number
   }
 
   export type UserCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -2141,6 +2142,7 @@ export namespace Prisma {
     refreshTokens?: boolean | UserCountOutputTypeCountRefreshTokensArgs
     inviteTokens?: boolean | UserCountOutputTypeCountInviteTokensArgs
     userPositions?: boolean | UserCountOutputTypeCountUserPositionsArgs
+    ownedLocations?: boolean | UserCountOutputTypeCountOwnedLocationsArgs
   }
 
   // Custom InputTypes
@@ -2222,6 +2224,13 @@ export namespace Prisma {
    */
   export type UserCountOutputTypeCountUserPositionsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: UserPositionWhereInput
+  }
+
+  /**
+   * UserCountOutputType without action
+   */
+  export type UserCountOutputTypeCountOwnedLocationsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: LocationWhereInput
   }
 
 
@@ -2356,6 +2365,7 @@ export namespace Prisma {
     address: string | null
     phone: string | null
     setupCompletedAt: Date | null
+    ownerId: string | null
   }
 
   export type LocationMaxAggregateOutputType = {
@@ -2364,6 +2374,7 @@ export namespace Prisma {
     address: string | null
     phone: string | null
     setupCompletedAt: Date | null
+    ownerId: string | null
   }
 
   export type LocationCountAggregateOutputType = {
@@ -2372,6 +2383,7 @@ export namespace Prisma {
     address: number
     phone: number
     setupCompletedAt: number
+    ownerId: number
     _all: number
   }
 
@@ -2382,6 +2394,7 @@ export namespace Prisma {
     address?: true
     phone?: true
     setupCompletedAt?: true
+    ownerId?: true
   }
 
   export type LocationMaxAggregateInputType = {
@@ -2390,6 +2403,7 @@ export namespace Prisma {
     address?: true
     phone?: true
     setupCompletedAt?: true
+    ownerId?: true
   }
 
   export type LocationCountAggregateInputType = {
@@ -2398,6 +2412,7 @@ export namespace Prisma {
     address?: true
     phone?: true
     setupCompletedAt?: true
+    ownerId?: true
     _all?: true
   }
 
@@ -2479,6 +2494,7 @@ export namespace Prisma {
     address: string
     phone: string
     setupCompletedAt: Date | null
+    ownerId: string
     _count: LocationCountAggregateOutputType | null
     _min: LocationMinAggregateOutputType | null
     _max: LocationMaxAggregateOutputType | null
@@ -2504,7 +2520,9 @@ export namespace Prisma {
     address?: boolean
     phone?: boolean
     setupCompletedAt?: boolean
+    ownerId?: boolean
     users?: boolean | Location$usersArgs<ExtArgs>
+    owner?: boolean | UserDefaultArgs<ExtArgs>
     inventoryItems?: boolean | Location$inventoryItemsArgs<ExtArgs>
     issueReports?: boolean | Location$issueReportsArgs<ExtArgs>
     ressources?: boolean | Location$ressourcesArgs<ExtArgs>
@@ -2519,6 +2537,8 @@ export namespace Prisma {
     address?: boolean
     phone?: boolean
     setupCompletedAt?: boolean
+    ownerId?: boolean
+    owner?: boolean | UserDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["location"]>
 
   export type LocationSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
@@ -2527,6 +2547,8 @@ export namespace Prisma {
     address?: boolean
     phone?: boolean
     setupCompletedAt?: boolean
+    ownerId?: boolean
+    owner?: boolean | UserDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["location"]>
 
   export type LocationSelectScalar = {
@@ -2535,11 +2557,13 @@ export namespace Prisma {
     address?: boolean
     phone?: boolean
     setupCompletedAt?: boolean
+    ownerId?: boolean
   }
 
-  export type LocationOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "address" | "phone" | "setupCompletedAt", ExtArgs["result"]["location"]>
+  export type LocationOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "address" | "phone" | "setupCompletedAt" | "ownerId", ExtArgs["result"]["location"]>
   export type LocationInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     users?: boolean | Location$usersArgs<ExtArgs>
+    owner?: boolean | UserDefaultArgs<ExtArgs>
     inventoryItems?: boolean | Location$inventoryItemsArgs<ExtArgs>
     issueReports?: boolean | Location$issueReportsArgs<ExtArgs>
     ressources?: boolean | Location$ressourcesArgs<ExtArgs>
@@ -2547,13 +2571,18 @@ export namespace Prisma {
     inviteTokens?: boolean | Location$inviteTokensArgs<ExtArgs>
     _count?: boolean | LocationCountOutputTypeDefaultArgs<ExtArgs>
   }
-  export type LocationIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
-  export type LocationIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
+  export type LocationIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    owner?: boolean | UserDefaultArgs<ExtArgs>
+  }
+  export type LocationIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    owner?: boolean | UserDefaultArgs<ExtArgs>
+  }
 
   export type $LocationPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "Location"
     objects: {
       users: Prisma.$UserLocationPayload<ExtArgs>[]
+      owner: Prisma.$UserPayload<ExtArgs>
       inventoryItems: Prisma.$InventoryItemPayload<ExtArgs>[]
       issueReports: Prisma.$IssueReportPayload<ExtArgs>[]
       ressources: Prisma.$RessourcePayload<ExtArgs>[]
@@ -2566,6 +2595,7 @@ export namespace Prisma {
       address: string
       phone: string
       setupCompletedAt: Date | null
+      ownerId: string
     }, ExtArgs["result"]["location"]>
     composites: {}
   }
@@ -2961,6 +2991,7 @@ export namespace Prisma {
   export interface Prisma__LocationClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
     readonly [Symbol.toStringTag]: "PrismaPromise"
     users<T extends Location$usersArgs<ExtArgs> = {}>(args?: Subset<T, Location$usersArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$UserLocationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    owner<T extends UserDefaultArgs<ExtArgs> = {}>(args?: Subset<T, UserDefaultArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
     inventoryItems<T extends Location$inventoryItemsArgs<ExtArgs> = {}>(args?: Subset<T, Location$inventoryItemsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$InventoryItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     issueReports<T extends Location$issueReportsArgs<ExtArgs> = {}>(args?: Subset<T, Location$issueReportsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$IssueReportPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     ressources<T extends Location$ressourcesArgs<ExtArgs> = {}>(args?: Subset<T, Location$ressourcesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$RessourcePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -3000,6 +3031,7 @@ export namespace Prisma {
     readonly address: FieldRef<"Location", 'String'>
     readonly phone: FieldRef<"Location", 'String'>
     readonly setupCompletedAt: FieldRef<"Location", 'DateTime'>
+    readonly ownerId: FieldRef<"Location", 'String'>
   }
     
 
@@ -3254,6 +3286,10 @@ export namespace Prisma {
      */
     data: LocationCreateManyInput | LocationCreateManyInput[]
     skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: LocationIncludeCreateManyAndReturn<ExtArgs> | null
   }
 
   /**
@@ -3324,6 +3360,10 @@ export namespace Prisma {
      * Limit how many Locations to update.
      */
     limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: LocationIncludeUpdateManyAndReturn<ExtArgs> | null
   }
 
   /**
@@ -3745,6 +3785,7 @@ export namespace Prisma {
     refreshTokens?: boolean | User$refreshTokensArgs<ExtArgs>
     inviteTokens?: boolean | User$inviteTokensArgs<ExtArgs>
     userPositions?: boolean | User$userPositionsArgs<ExtArgs>
+    ownedLocations?: boolean | User$ownedLocationsArgs<ExtArgs>
     _count?: boolean | UserCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["user"]>
 
@@ -3790,6 +3831,7 @@ export namespace Prisma {
     refreshTokens?: boolean | User$refreshTokensArgs<ExtArgs>
     inviteTokens?: boolean | User$inviteTokensArgs<ExtArgs>
     userPositions?: boolean | User$userPositionsArgs<ExtArgs>
+    ownedLocations?: boolean | User$ownedLocationsArgs<ExtArgs>
     _count?: boolean | UserCountOutputTypeDefaultArgs<ExtArgs>
   }
   export type UserIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
@@ -3808,6 +3850,7 @@ export namespace Prisma {
       refreshTokens: Prisma.$RefreshTokenPayload<ExtArgs>[]
       inviteTokens: Prisma.$InviteTokenPayload<ExtArgs>[]
       userPositions: Prisma.$UserPositionPayload<ExtArgs>[]
+      ownedLocations: Prisma.$LocationPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
@@ -4221,6 +4264,7 @@ export namespace Prisma {
     refreshTokens<T extends User$refreshTokensArgs<ExtArgs> = {}>(args?: Subset<T, User$refreshTokensArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$RefreshTokenPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     inviteTokens<T extends User$inviteTokensArgs<ExtArgs> = {}>(args?: Subset<T, User$inviteTokensArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$InviteTokenPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     userPositions<T extends User$userPositionsArgs<ExtArgs> = {}>(args?: Subset<T, User$userPositionsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$UserPositionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    ownedLocations<T extends User$ownedLocationsArgs<ExtArgs> = {}>(args?: Subset<T, User$ownedLocationsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$LocationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -4887,6 +4931,30 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: UserPositionScalarFieldEnum | UserPositionScalarFieldEnum[]
+  }
+
+  /**
+   * User.ownedLocations
+   */
+  export type User$ownedLocationsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Location
+     */
+    select?: LocationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Location
+     */
+    omit?: LocationOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: LocationInclude<ExtArgs> | null
+    where?: LocationWhereInput
+    orderBy?: LocationOrderByWithRelationInput | LocationOrderByWithRelationInput[]
+    cursor?: LocationWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: LocationScalarFieldEnum | LocationScalarFieldEnum[]
   }
 
   /**
@@ -17001,7 +17069,8 @@ export namespace Prisma {
     name: 'name',
     address: 'address',
     phone: 'phone',
-    setupCompletedAt: 'setupCompletedAt'
+    setupCompletedAt: 'setupCompletedAt',
+    ownerId: 'ownerId'
   };
 
   export type LocationScalarFieldEnum = (typeof LocationScalarFieldEnum)[keyof typeof LocationScalarFieldEnum]
@@ -17338,7 +17407,9 @@ export namespace Prisma {
     address?: StringFilter<"Location"> | string
     phone?: StringFilter<"Location"> | string
     setupCompletedAt?: DateTimeNullableFilter<"Location"> | Date | string | null
+    ownerId?: StringFilter<"Location"> | string
     users?: UserLocationListRelationFilter
+    owner?: XOR<UserScalarRelationFilter, UserWhereInput>
     inventoryItems?: InventoryItemListRelationFilter
     issueReports?: IssueReportListRelationFilter
     ressources?: RessourceListRelationFilter
@@ -17352,7 +17423,9 @@ export namespace Prisma {
     address?: SortOrder
     phone?: SortOrder
     setupCompletedAt?: SortOrderInput | SortOrder
+    ownerId?: SortOrder
     users?: UserLocationOrderByRelationAggregateInput
+    owner?: UserOrderByWithRelationInput
     inventoryItems?: InventoryItemOrderByRelationAggregateInput
     issueReports?: IssueReportOrderByRelationAggregateInput
     ressources?: RessourceOrderByRelationAggregateInput
@@ -17369,7 +17442,9 @@ export namespace Prisma {
     address?: StringFilter<"Location"> | string
     phone?: StringFilter<"Location"> | string
     setupCompletedAt?: DateTimeNullableFilter<"Location"> | Date | string | null
+    ownerId?: StringFilter<"Location"> | string
     users?: UserLocationListRelationFilter
+    owner?: XOR<UserScalarRelationFilter, UserWhereInput>
     inventoryItems?: InventoryItemListRelationFilter
     issueReports?: IssueReportListRelationFilter
     ressources?: RessourceListRelationFilter
@@ -17383,6 +17458,7 @@ export namespace Prisma {
     address?: SortOrder
     phone?: SortOrder
     setupCompletedAt?: SortOrderInput | SortOrder
+    ownerId?: SortOrder
     _count?: LocationCountOrderByAggregateInput
     _max?: LocationMaxOrderByAggregateInput
     _min?: LocationMinOrderByAggregateInput
@@ -17397,6 +17473,7 @@ export namespace Prisma {
     address?: StringWithAggregatesFilter<"Location"> | string
     phone?: StringWithAggregatesFilter<"Location"> | string
     setupCompletedAt?: DateTimeNullableWithAggregatesFilter<"Location"> | Date | string | null
+    ownerId?: StringWithAggregatesFilter<"Location"> | string
   }
 
   export type UserWhereInput = {
@@ -17420,6 +17497,7 @@ export namespace Prisma {
     refreshTokens?: RefreshTokenListRelationFilter
     inviteTokens?: InviteTokenListRelationFilter
     userPositions?: UserPositionListRelationFilter
+    ownedLocations?: LocationListRelationFilter
   }
 
   export type UserOrderByWithRelationInput = {
@@ -17440,6 +17518,7 @@ export namespace Prisma {
     refreshTokens?: RefreshTokenOrderByRelationAggregateInput
     inviteTokens?: InviteTokenOrderByRelationAggregateInput
     userPositions?: UserPositionOrderByRelationAggregateInput
+    ownedLocations?: LocationOrderByRelationAggregateInput
   }
 
   export type UserWhereUniqueInput = Prisma.AtLeast<{
@@ -17463,6 +17542,7 @@ export namespace Prisma {
     refreshTokens?: RefreshTokenListRelationFilter
     inviteTokens?: InviteTokenListRelationFilter
     userPositions?: UserPositionListRelationFilter
+    ownedLocations?: LocationListRelationFilter
   }, "id" | "email">
 
   export type UserOrderByWithAggregationInput = {
@@ -18197,6 +18277,7 @@ export namespace Prisma {
     phone: string
     setupCompletedAt?: Date | string | null
     users?: UserLocationCreateNestedManyWithoutLocationInput
+    owner: UserCreateNestedOneWithoutOwnedLocationsInput
     inventoryItems?: InventoryItemCreateNestedManyWithoutLocationInput
     issueReports?: IssueReportCreateNestedManyWithoutAtLocationInput
     ressources?: RessourceCreateNestedManyWithoutLocationInput
@@ -18210,6 +18291,7 @@ export namespace Prisma {
     address: string
     phone: string
     setupCompletedAt?: Date | string | null
+    ownerId: string
     users?: UserLocationUncheckedCreateNestedManyWithoutLocationInput
     inventoryItems?: InventoryItemUncheckedCreateNestedManyWithoutLocationInput
     issueReports?: IssueReportUncheckedCreateNestedManyWithoutAtLocationInput
@@ -18225,6 +18307,7 @@ export namespace Prisma {
     phone?: StringFieldUpdateOperationsInput | string
     setupCompletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     users?: UserLocationUpdateManyWithoutLocationNestedInput
+    owner?: UserUpdateOneRequiredWithoutOwnedLocationsNestedInput
     inventoryItems?: InventoryItemUpdateManyWithoutLocationNestedInput
     issueReports?: IssueReportUpdateManyWithoutAtLocationNestedInput
     ressources?: RessourceUpdateManyWithoutLocationNestedInput
@@ -18238,6 +18321,7 @@ export namespace Prisma {
     address?: StringFieldUpdateOperationsInput | string
     phone?: StringFieldUpdateOperationsInput | string
     setupCompletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ownerId?: StringFieldUpdateOperationsInput | string
     users?: UserLocationUncheckedUpdateManyWithoutLocationNestedInput
     inventoryItems?: InventoryItemUncheckedUpdateManyWithoutLocationNestedInput
     issueReports?: IssueReportUncheckedUpdateManyWithoutAtLocationNestedInput
@@ -18252,6 +18336,7 @@ export namespace Prisma {
     address: string
     phone: string
     setupCompletedAt?: Date | string | null
+    ownerId: string
   }
 
   export type LocationUpdateManyMutationInput = {
@@ -18268,6 +18353,7 @@ export namespace Prisma {
     address?: StringFieldUpdateOperationsInput | string
     phone?: StringFieldUpdateOperationsInput | string
     setupCompletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ownerId?: StringFieldUpdateOperationsInput | string
   }
 
   export type UserCreateInput = {
@@ -18288,6 +18374,7 @@ export namespace Prisma {
     refreshTokens?: RefreshTokenCreateNestedManyWithoutUserInput
     inviteTokens?: InviteTokenCreateNestedManyWithoutUserInput
     userPositions?: UserPositionCreateNestedManyWithoutUserInput
+    ownedLocations?: LocationCreateNestedManyWithoutOwnerInput
   }
 
   export type UserUncheckedCreateInput = {
@@ -18308,6 +18395,7 @@ export namespace Prisma {
     refreshTokens?: RefreshTokenUncheckedCreateNestedManyWithoutUserInput
     inviteTokens?: InviteTokenUncheckedCreateNestedManyWithoutUserInput
     userPositions?: UserPositionUncheckedCreateNestedManyWithoutUserInput
+    ownedLocations?: LocationUncheckedCreateNestedManyWithoutOwnerInput
   }
 
   export type UserUpdateInput = {
@@ -18328,6 +18416,7 @@ export namespace Prisma {
     refreshTokens?: RefreshTokenUpdateManyWithoutUserNestedInput
     inviteTokens?: InviteTokenUpdateManyWithoutUserNestedInput
     userPositions?: UserPositionUpdateManyWithoutUserNestedInput
+    ownedLocations?: LocationUpdateManyWithoutOwnerNestedInput
   }
 
   export type UserUncheckedUpdateInput = {
@@ -18348,6 +18437,7 @@ export namespace Prisma {
     refreshTokens?: RefreshTokenUncheckedUpdateManyWithoutUserNestedInput
     inviteTokens?: InviteTokenUncheckedUpdateManyWithoutUserNestedInput
     userPositions?: UserPositionUncheckedUpdateManyWithoutUserNestedInput
+    ownedLocations?: LocationUncheckedUpdateManyWithoutOwnerNestedInput
   }
 
   export type UserCreateManyInput = {
@@ -19091,6 +19181,11 @@ export namespace Prisma {
     none?: UserLocationWhereInput
   }
 
+  export type UserScalarRelationFilter = {
+    is?: UserWhereInput
+    isNot?: UserWhereInput
+  }
+
   export type InventoryItemListRelationFilter = {
     every?: InventoryItemWhereInput
     some?: InventoryItemWhereInput
@@ -19156,6 +19251,7 @@ export namespace Prisma {
     address?: SortOrder
     phone?: SortOrder
     setupCompletedAt?: SortOrder
+    ownerId?: SortOrder
   }
 
   export type LocationMaxOrderByAggregateInput = {
@@ -19164,6 +19260,7 @@ export namespace Prisma {
     address?: SortOrder
     phone?: SortOrder
     setupCompletedAt?: SortOrder
+    ownerId?: SortOrder
   }
 
   export type LocationMinOrderByAggregateInput = {
@@ -19172,6 +19269,7 @@ export namespace Prisma {
     address?: SortOrder
     phone?: SortOrder
     setupCompletedAt?: SortOrder
+    ownerId?: SortOrder
   }
 
   export type StringWithAggregatesFilter<$PrismaModel = never> = {
@@ -19262,6 +19360,12 @@ export namespace Prisma {
     none?: UserPositionWhereInput
   }
 
+  export type LocationListRelationFilter = {
+    every?: LocationWhereInput
+    some?: LocationWhereInput
+    none?: LocationWhereInput
+  }
+
   export type ShiftAssignmentOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
@@ -19279,6 +19383,10 @@ export namespace Prisma {
   }
 
   export type UserPositionOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type LocationOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
 
@@ -19347,11 +19455,6 @@ export namespace Prisma {
   export type BoolFilter<$PrismaModel = never> = {
     equals?: boolean | BooleanFieldRefInput<$PrismaModel>
     not?: NestedBoolFilter<$PrismaModel> | boolean
-  }
-
-  export type UserScalarRelationFilter = {
-    is?: UserWhereInput
-    isNot?: UserWhereInput
   }
 
   export type LocationScalarRelationFilter = {
@@ -19829,6 +19932,12 @@ export namespace Prisma {
     connect?: UserLocationWhereUniqueInput | UserLocationWhereUniqueInput[]
   }
 
+  export type UserCreateNestedOneWithoutOwnedLocationsInput = {
+    create?: XOR<UserCreateWithoutOwnedLocationsInput, UserUncheckedCreateWithoutOwnedLocationsInput>
+    connectOrCreate?: UserCreateOrConnectWithoutOwnedLocationsInput
+    connect?: UserWhereUniqueInput
+  }
+
   export type InventoryItemCreateNestedManyWithoutLocationInput = {
     create?: XOR<InventoryItemCreateWithoutLocationInput, InventoryItemUncheckedCreateWithoutLocationInput> | InventoryItemCreateWithoutLocationInput[] | InventoryItemUncheckedCreateWithoutLocationInput[]
     connectOrCreate?: InventoryItemCreateOrConnectWithoutLocationInput | InventoryItemCreateOrConnectWithoutLocationInput[]
@@ -19926,6 +20035,14 @@ export namespace Prisma {
     update?: UserLocationUpdateWithWhereUniqueWithoutLocationInput | UserLocationUpdateWithWhereUniqueWithoutLocationInput[]
     updateMany?: UserLocationUpdateManyWithWhereWithoutLocationInput | UserLocationUpdateManyWithWhereWithoutLocationInput[]
     deleteMany?: UserLocationScalarWhereInput | UserLocationScalarWhereInput[]
+  }
+
+  export type UserUpdateOneRequiredWithoutOwnedLocationsNestedInput = {
+    create?: XOR<UserCreateWithoutOwnedLocationsInput, UserUncheckedCreateWithoutOwnedLocationsInput>
+    connectOrCreate?: UserCreateOrConnectWithoutOwnedLocationsInput
+    upsert?: UserUpsertWithoutOwnedLocationsInput
+    connect?: UserWhereUniqueInput
+    update?: XOR<XOR<UserUpdateToOneWithWhereWithoutOwnedLocationsInput, UserUpdateWithoutOwnedLocationsInput>, UserUncheckedUpdateWithoutOwnedLocationsInput>
   }
 
   export type InventoryItemUpdateManyWithoutLocationNestedInput = {
@@ -20152,6 +20269,13 @@ export namespace Prisma {
     connect?: UserPositionWhereUniqueInput | UserPositionWhereUniqueInput[]
   }
 
+  export type LocationCreateNestedManyWithoutOwnerInput = {
+    create?: XOR<LocationCreateWithoutOwnerInput, LocationUncheckedCreateWithoutOwnerInput> | LocationCreateWithoutOwnerInput[] | LocationUncheckedCreateWithoutOwnerInput[]
+    connectOrCreate?: LocationCreateOrConnectWithoutOwnerInput | LocationCreateOrConnectWithoutOwnerInput[]
+    createMany?: LocationCreateManyOwnerInputEnvelope
+    connect?: LocationWhereUniqueInput | LocationWhereUniqueInput[]
+  }
+
   export type ShiftAssignmentUncheckedCreateNestedManyWithoutEmployeeInput = {
     create?: XOR<ShiftAssignmentCreateWithoutEmployeeInput, ShiftAssignmentUncheckedCreateWithoutEmployeeInput> | ShiftAssignmentCreateWithoutEmployeeInput[] | ShiftAssignmentUncheckedCreateWithoutEmployeeInput[]
     connectOrCreate?: ShiftAssignmentCreateOrConnectWithoutEmployeeInput | ShiftAssignmentCreateOrConnectWithoutEmployeeInput[]
@@ -20220,6 +20344,13 @@ export namespace Prisma {
     connectOrCreate?: UserPositionCreateOrConnectWithoutUserInput | UserPositionCreateOrConnectWithoutUserInput[]
     createMany?: UserPositionCreateManyUserInputEnvelope
     connect?: UserPositionWhereUniqueInput | UserPositionWhereUniqueInput[]
+  }
+
+  export type LocationUncheckedCreateNestedManyWithoutOwnerInput = {
+    create?: XOR<LocationCreateWithoutOwnerInput, LocationUncheckedCreateWithoutOwnerInput> | LocationCreateWithoutOwnerInput[] | LocationUncheckedCreateWithoutOwnerInput[]
+    connectOrCreate?: LocationCreateOrConnectWithoutOwnerInput | LocationCreateOrConnectWithoutOwnerInput[]
+    createMany?: LocationCreateManyOwnerInputEnvelope
+    connect?: LocationWhereUniqueInput | LocationWhereUniqueInput[]
   }
 
   export type NullableStringFieldUpdateOperationsInput = {
@@ -20370,6 +20501,20 @@ export namespace Prisma {
     deleteMany?: UserPositionScalarWhereInput | UserPositionScalarWhereInput[]
   }
 
+  export type LocationUpdateManyWithoutOwnerNestedInput = {
+    create?: XOR<LocationCreateWithoutOwnerInput, LocationUncheckedCreateWithoutOwnerInput> | LocationCreateWithoutOwnerInput[] | LocationUncheckedCreateWithoutOwnerInput[]
+    connectOrCreate?: LocationCreateOrConnectWithoutOwnerInput | LocationCreateOrConnectWithoutOwnerInput[]
+    upsert?: LocationUpsertWithWhereUniqueWithoutOwnerInput | LocationUpsertWithWhereUniqueWithoutOwnerInput[]
+    createMany?: LocationCreateManyOwnerInputEnvelope
+    set?: LocationWhereUniqueInput | LocationWhereUniqueInput[]
+    disconnect?: LocationWhereUniqueInput | LocationWhereUniqueInput[]
+    delete?: LocationWhereUniqueInput | LocationWhereUniqueInput[]
+    connect?: LocationWhereUniqueInput | LocationWhereUniqueInput[]
+    update?: LocationUpdateWithWhereUniqueWithoutOwnerInput | LocationUpdateWithWhereUniqueWithoutOwnerInput[]
+    updateMany?: LocationUpdateManyWithWhereWithoutOwnerInput | LocationUpdateManyWithWhereWithoutOwnerInput[]
+    deleteMany?: LocationScalarWhereInput | LocationScalarWhereInput[]
+  }
+
   export type ShiftAssignmentUncheckedUpdateManyWithoutEmployeeNestedInput = {
     create?: XOR<ShiftAssignmentCreateWithoutEmployeeInput, ShiftAssignmentUncheckedCreateWithoutEmployeeInput> | ShiftAssignmentCreateWithoutEmployeeInput[] | ShiftAssignmentUncheckedCreateWithoutEmployeeInput[]
     connectOrCreate?: ShiftAssignmentCreateOrConnectWithoutEmployeeInput | ShiftAssignmentCreateOrConnectWithoutEmployeeInput[]
@@ -20508,6 +20653,20 @@ export namespace Prisma {
     update?: UserPositionUpdateWithWhereUniqueWithoutUserInput | UserPositionUpdateWithWhereUniqueWithoutUserInput[]
     updateMany?: UserPositionUpdateManyWithWhereWithoutUserInput | UserPositionUpdateManyWithWhereWithoutUserInput[]
     deleteMany?: UserPositionScalarWhereInput | UserPositionScalarWhereInput[]
+  }
+
+  export type LocationUncheckedUpdateManyWithoutOwnerNestedInput = {
+    create?: XOR<LocationCreateWithoutOwnerInput, LocationUncheckedCreateWithoutOwnerInput> | LocationCreateWithoutOwnerInput[] | LocationUncheckedCreateWithoutOwnerInput[]
+    connectOrCreate?: LocationCreateOrConnectWithoutOwnerInput | LocationCreateOrConnectWithoutOwnerInput[]
+    upsert?: LocationUpsertWithWhereUniqueWithoutOwnerInput | LocationUpsertWithWhereUniqueWithoutOwnerInput[]
+    createMany?: LocationCreateManyOwnerInputEnvelope
+    set?: LocationWhereUniqueInput | LocationWhereUniqueInput[]
+    disconnect?: LocationWhereUniqueInput | LocationWhereUniqueInput[]
+    delete?: LocationWhereUniqueInput | LocationWhereUniqueInput[]
+    connect?: LocationWhereUniqueInput | LocationWhereUniqueInput[]
+    update?: LocationUpdateWithWhereUniqueWithoutOwnerInput | LocationUpdateWithWhereUniqueWithoutOwnerInput[]
+    updateMany?: LocationUpdateManyWithWhereWithoutOwnerInput | LocationUpdateManyWithWhereWithoutOwnerInput[]
+    deleteMany?: LocationScalarWhereInput | LocationScalarWhereInput[]
   }
 
   export type UserCreateNestedOneWithoutInviteTokensInput = {
@@ -21348,6 +21507,51 @@ export namespace Prisma {
     skipDuplicates?: boolean
   }
 
+  export type UserCreateWithoutOwnedLocationsInput = {
+    id?: string
+    firstname: string
+    lastname: string
+    email: string
+    passwordHash?: string | null
+    phone?: string | null
+    createdAt?: Date | string
+    shiftAssignments?: ShiftAssignmentCreateNestedManyWithoutEmployeeInput
+    locations?: UserLocationCreateNestedManyWithoutUserInput
+    swapRequestsSent?: ShiftSwapRequestCreateNestedManyWithoutRequesterUserInput
+    swapRequestsReceived?: ShiftSwapRequestCreateNestedManyWithoutTargetUserInput
+    inventoryFlags?: InventoryFlagCreateNestedManyWithoutFlaggedByInput
+    issueReports?: IssueReportCreateNestedManyWithoutReportByInput
+    ressources?: RessourceCreateNestedManyWithoutCreatedByInput
+    refreshTokens?: RefreshTokenCreateNestedManyWithoutUserInput
+    inviteTokens?: InviteTokenCreateNestedManyWithoutUserInput
+    userPositions?: UserPositionCreateNestedManyWithoutUserInput
+  }
+
+  export type UserUncheckedCreateWithoutOwnedLocationsInput = {
+    id?: string
+    firstname: string
+    lastname: string
+    email: string
+    passwordHash?: string | null
+    phone?: string | null
+    createdAt?: Date | string
+    shiftAssignments?: ShiftAssignmentUncheckedCreateNestedManyWithoutEmployeeInput
+    locations?: UserLocationUncheckedCreateNestedManyWithoutUserInput
+    swapRequestsSent?: ShiftSwapRequestUncheckedCreateNestedManyWithoutRequesterUserInput
+    swapRequestsReceived?: ShiftSwapRequestUncheckedCreateNestedManyWithoutTargetUserInput
+    inventoryFlags?: InventoryFlagUncheckedCreateNestedManyWithoutFlaggedByInput
+    issueReports?: IssueReportUncheckedCreateNestedManyWithoutReportByInput
+    ressources?: RessourceUncheckedCreateNestedManyWithoutCreatedByInput
+    refreshTokens?: RefreshTokenUncheckedCreateNestedManyWithoutUserInput
+    inviteTokens?: InviteTokenUncheckedCreateNestedManyWithoutUserInput
+    userPositions?: UserPositionUncheckedCreateNestedManyWithoutUserInput
+  }
+
+  export type UserCreateOrConnectWithoutOwnedLocationsInput = {
+    where: UserWhereUniqueInput
+    create: XOR<UserCreateWithoutOwnedLocationsInput, UserUncheckedCreateWithoutOwnedLocationsInput>
+  }
+
   export type InventoryItemCreateWithoutLocationInput = {
     id?: string
     name: string
@@ -21510,6 +21714,57 @@ export namespace Prisma {
     locationId?: StringFilter<"UserLocation"> | string
     status?: EnumStatusFilter<"UserLocation"> | $Enums.Status
     role?: EnumRoleFilter<"UserLocation"> | $Enums.Role
+  }
+
+  export type UserUpsertWithoutOwnedLocationsInput = {
+    update: XOR<UserUpdateWithoutOwnedLocationsInput, UserUncheckedUpdateWithoutOwnedLocationsInput>
+    create: XOR<UserCreateWithoutOwnedLocationsInput, UserUncheckedCreateWithoutOwnedLocationsInput>
+    where?: UserWhereInput
+  }
+
+  export type UserUpdateToOneWithWhereWithoutOwnedLocationsInput = {
+    where?: UserWhereInput
+    data: XOR<UserUpdateWithoutOwnedLocationsInput, UserUncheckedUpdateWithoutOwnedLocationsInput>
+  }
+
+  export type UserUpdateWithoutOwnedLocationsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    firstname?: StringFieldUpdateOperationsInput | string
+    lastname?: StringFieldUpdateOperationsInput | string
+    email?: StringFieldUpdateOperationsInput | string
+    passwordHash?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    shiftAssignments?: ShiftAssignmentUpdateManyWithoutEmployeeNestedInput
+    locations?: UserLocationUpdateManyWithoutUserNestedInput
+    swapRequestsSent?: ShiftSwapRequestUpdateManyWithoutRequesterUserNestedInput
+    swapRequestsReceived?: ShiftSwapRequestUpdateManyWithoutTargetUserNestedInput
+    inventoryFlags?: InventoryFlagUpdateManyWithoutFlaggedByNestedInput
+    issueReports?: IssueReportUpdateManyWithoutReportByNestedInput
+    ressources?: RessourceUpdateManyWithoutCreatedByNestedInput
+    refreshTokens?: RefreshTokenUpdateManyWithoutUserNestedInput
+    inviteTokens?: InviteTokenUpdateManyWithoutUserNestedInput
+    userPositions?: UserPositionUpdateManyWithoutUserNestedInput
+  }
+
+  export type UserUncheckedUpdateWithoutOwnedLocationsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    firstname?: StringFieldUpdateOperationsInput | string
+    lastname?: StringFieldUpdateOperationsInput | string
+    email?: StringFieldUpdateOperationsInput | string
+    passwordHash?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    shiftAssignments?: ShiftAssignmentUncheckedUpdateManyWithoutEmployeeNestedInput
+    locations?: UserLocationUncheckedUpdateManyWithoutUserNestedInput
+    swapRequestsSent?: ShiftSwapRequestUncheckedUpdateManyWithoutRequesterUserNestedInput
+    swapRequestsReceived?: ShiftSwapRequestUncheckedUpdateManyWithoutTargetUserNestedInput
+    inventoryFlags?: InventoryFlagUncheckedUpdateManyWithoutFlaggedByNestedInput
+    issueReports?: IssueReportUncheckedUpdateManyWithoutReportByNestedInput
+    ressources?: RessourceUncheckedUpdateManyWithoutCreatedByNestedInput
+    refreshTokens?: RefreshTokenUncheckedUpdateManyWithoutUserNestedInput
+    inviteTokens?: InviteTokenUncheckedUpdateManyWithoutUserNestedInput
+    userPositions?: UserPositionUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type InventoryItemUpsertWithWhereUniqueWithoutLocationInput = {
@@ -21917,6 +22172,44 @@ export namespace Prisma {
     skipDuplicates?: boolean
   }
 
+  export type LocationCreateWithoutOwnerInput = {
+    id?: string
+    name: string
+    address: string
+    phone: string
+    setupCompletedAt?: Date | string | null
+    users?: UserLocationCreateNestedManyWithoutLocationInput
+    inventoryItems?: InventoryItemCreateNestedManyWithoutLocationInput
+    issueReports?: IssueReportCreateNestedManyWithoutAtLocationInput
+    ressources?: RessourceCreateNestedManyWithoutLocationInput
+    position?: PositionCreateNestedManyWithoutAtLocationInput
+    inviteTokens?: InviteTokenCreateNestedManyWithoutLocationInput
+  }
+
+  export type LocationUncheckedCreateWithoutOwnerInput = {
+    id?: string
+    name: string
+    address: string
+    phone: string
+    setupCompletedAt?: Date | string | null
+    users?: UserLocationUncheckedCreateNestedManyWithoutLocationInput
+    inventoryItems?: InventoryItemUncheckedCreateNestedManyWithoutLocationInput
+    issueReports?: IssueReportUncheckedCreateNestedManyWithoutAtLocationInput
+    ressources?: RessourceUncheckedCreateNestedManyWithoutLocationInput
+    position?: PositionUncheckedCreateNestedManyWithoutAtLocationInput
+    inviteTokens?: InviteTokenUncheckedCreateNestedManyWithoutLocationInput
+  }
+
+  export type LocationCreateOrConnectWithoutOwnerInput = {
+    where: LocationWhereUniqueInput
+    create: XOR<LocationCreateWithoutOwnerInput, LocationUncheckedCreateWithoutOwnerInput>
+  }
+
+  export type LocationCreateManyOwnerInputEnvelope = {
+    data: LocationCreateManyOwnerInput | LocationCreateManyOwnerInput[]
+    skipDuplicates?: boolean
+  }
+
   export type ShiftAssignmentUpsertWithWhereUniqueWithoutEmployeeInput = {
     where: ShiftAssignmentWhereUniqueInput
     update: XOR<ShiftAssignmentUpdateWithoutEmployeeInput, ShiftAssignmentUncheckedUpdateWithoutEmployeeInput>
@@ -22136,6 +22429,34 @@ export namespace Prisma {
     positionId?: StringFilter<"UserPosition"> | string
   }
 
+  export type LocationUpsertWithWhereUniqueWithoutOwnerInput = {
+    where: LocationWhereUniqueInput
+    update: XOR<LocationUpdateWithoutOwnerInput, LocationUncheckedUpdateWithoutOwnerInput>
+    create: XOR<LocationCreateWithoutOwnerInput, LocationUncheckedCreateWithoutOwnerInput>
+  }
+
+  export type LocationUpdateWithWhereUniqueWithoutOwnerInput = {
+    where: LocationWhereUniqueInput
+    data: XOR<LocationUpdateWithoutOwnerInput, LocationUncheckedUpdateWithoutOwnerInput>
+  }
+
+  export type LocationUpdateManyWithWhereWithoutOwnerInput = {
+    where: LocationScalarWhereInput
+    data: XOR<LocationUpdateManyMutationInput, LocationUncheckedUpdateManyWithoutOwnerInput>
+  }
+
+  export type LocationScalarWhereInput = {
+    AND?: LocationScalarWhereInput | LocationScalarWhereInput[]
+    OR?: LocationScalarWhereInput[]
+    NOT?: LocationScalarWhereInput | LocationScalarWhereInput[]
+    id?: StringFilter<"Location"> | string
+    name?: StringFilter<"Location"> | string
+    address?: StringFilter<"Location"> | string
+    phone?: StringFilter<"Location"> | string
+    setupCompletedAt?: DateTimeNullableFilter<"Location"> | Date | string | null
+    ownerId?: StringFilter<"Location"> | string
+  }
+
   export type UserCreateWithoutInviteTokensInput = {
     id?: string
     firstname: string
@@ -22153,6 +22474,7 @@ export namespace Prisma {
     ressources?: RessourceCreateNestedManyWithoutCreatedByInput
     refreshTokens?: RefreshTokenCreateNestedManyWithoutUserInput
     userPositions?: UserPositionCreateNestedManyWithoutUserInput
+    ownedLocations?: LocationCreateNestedManyWithoutOwnerInput
   }
 
   export type UserUncheckedCreateWithoutInviteTokensInput = {
@@ -22172,6 +22494,7 @@ export namespace Prisma {
     ressources?: RessourceUncheckedCreateNestedManyWithoutCreatedByInput
     refreshTokens?: RefreshTokenUncheckedCreateNestedManyWithoutUserInput
     userPositions?: UserPositionUncheckedCreateNestedManyWithoutUserInput
+    ownedLocations?: LocationUncheckedCreateNestedManyWithoutOwnerInput
   }
 
   export type UserCreateOrConnectWithoutInviteTokensInput = {
@@ -22186,6 +22509,7 @@ export namespace Prisma {
     phone: string
     setupCompletedAt?: Date | string | null
     users?: UserLocationCreateNestedManyWithoutLocationInput
+    owner: UserCreateNestedOneWithoutOwnedLocationsInput
     inventoryItems?: InventoryItemCreateNestedManyWithoutLocationInput
     issueReports?: IssueReportCreateNestedManyWithoutAtLocationInput
     ressources?: RessourceCreateNestedManyWithoutLocationInput
@@ -22198,6 +22522,7 @@ export namespace Prisma {
     address: string
     phone: string
     setupCompletedAt?: Date | string | null
+    ownerId: string
     users?: UserLocationUncheckedCreateNestedManyWithoutLocationInput
     inventoryItems?: InventoryItemUncheckedCreateNestedManyWithoutLocationInput
     issueReports?: IssueReportUncheckedCreateNestedManyWithoutAtLocationInput
@@ -22238,6 +22563,7 @@ export namespace Prisma {
     ressources?: RessourceUpdateManyWithoutCreatedByNestedInput
     refreshTokens?: RefreshTokenUpdateManyWithoutUserNestedInput
     userPositions?: UserPositionUpdateManyWithoutUserNestedInput
+    ownedLocations?: LocationUpdateManyWithoutOwnerNestedInput
   }
 
   export type UserUncheckedUpdateWithoutInviteTokensInput = {
@@ -22257,6 +22583,7 @@ export namespace Prisma {
     ressources?: RessourceUncheckedUpdateManyWithoutCreatedByNestedInput
     refreshTokens?: RefreshTokenUncheckedUpdateManyWithoutUserNestedInput
     userPositions?: UserPositionUncheckedUpdateManyWithoutUserNestedInput
+    ownedLocations?: LocationUncheckedUpdateManyWithoutOwnerNestedInput
   }
 
   export type LocationUpsertWithoutInviteTokensInput = {
@@ -22277,6 +22604,7 @@ export namespace Prisma {
     phone?: StringFieldUpdateOperationsInput | string
     setupCompletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     users?: UserLocationUpdateManyWithoutLocationNestedInput
+    owner?: UserUpdateOneRequiredWithoutOwnedLocationsNestedInput
     inventoryItems?: InventoryItemUpdateManyWithoutLocationNestedInput
     issueReports?: IssueReportUpdateManyWithoutAtLocationNestedInput
     ressources?: RessourceUpdateManyWithoutLocationNestedInput
@@ -22289,6 +22617,7 @@ export namespace Prisma {
     address?: StringFieldUpdateOperationsInput | string
     phone?: StringFieldUpdateOperationsInput | string
     setupCompletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ownerId?: StringFieldUpdateOperationsInput | string
     users?: UserLocationUncheckedUpdateManyWithoutLocationNestedInput
     inventoryItems?: InventoryItemUncheckedUpdateManyWithoutLocationNestedInput
     issueReports?: IssueReportUncheckedUpdateManyWithoutAtLocationNestedInput
@@ -22313,6 +22642,7 @@ export namespace Prisma {
     ressources?: RessourceCreateNestedManyWithoutCreatedByInput
     inviteTokens?: InviteTokenCreateNestedManyWithoutUserInput
     userPositions?: UserPositionCreateNestedManyWithoutUserInput
+    ownedLocations?: LocationCreateNestedManyWithoutOwnerInput
   }
 
   export type UserUncheckedCreateWithoutRefreshTokensInput = {
@@ -22332,6 +22662,7 @@ export namespace Prisma {
     ressources?: RessourceUncheckedCreateNestedManyWithoutCreatedByInput
     inviteTokens?: InviteTokenUncheckedCreateNestedManyWithoutUserInput
     userPositions?: UserPositionUncheckedCreateNestedManyWithoutUserInput
+    ownedLocations?: LocationUncheckedCreateNestedManyWithoutOwnerInput
   }
 
   export type UserCreateOrConnectWithoutRefreshTokensInput = {
@@ -22367,6 +22698,7 @@ export namespace Prisma {
     ressources?: RessourceUpdateManyWithoutCreatedByNestedInput
     inviteTokens?: InviteTokenUpdateManyWithoutUserNestedInput
     userPositions?: UserPositionUpdateManyWithoutUserNestedInput
+    ownedLocations?: LocationUpdateManyWithoutOwnerNestedInput
   }
 
   export type UserUncheckedUpdateWithoutRefreshTokensInput = {
@@ -22386,6 +22718,7 @@ export namespace Prisma {
     ressources?: RessourceUncheckedUpdateManyWithoutCreatedByNestedInput
     inviteTokens?: InviteTokenUncheckedUpdateManyWithoutUserNestedInput
     userPositions?: UserPositionUncheckedUpdateManyWithoutUserNestedInput
+    ownedLocations?: LocationUncheckedUpdateManyWithoutOwnerNestedInput
   }
 
   export type UserCreateWithoutLocationsInput = {
@@ -22405,6 +22738,7 @@ export namespace Prisma {
     refreshTokens?: RefreshTokenCreateNestedManyWithoutUserInput
     inviteTokens?: InviteTokenCreateNestedManyWithoutUserInput
     userPositions?: UserPositionCreateNestedManyWithoutUserInput
+    ownedLocations?: LocationCreateNestedManyWithoutOwnerInput
   }
 
   export type UserUncheckedCreateWithoutLocationsInput = {
@@ -22424,6 +22758,7 @@ export namespace Prisma {
     refreshTokens?: RefreshTokenUncheckedCreateNestedManyWithoutUserInput
     inviteTokens?: InviteTokenUncheckedCreateNestedManyWithoutUserInput
     userPositions?: UserPositionUncheckedCreateNestedManyWithoutUserInput
+    ownedLocations?: LocationUncheckedCreateNestedManyWithoutOwnerInput
   }
 
   export type UserCreateOrConnectWithoutLocationsInput = {
@@ -22437,6 +22772,7 @@ export namespace Prisma {
     address: string
     phone: string
     setupCompletedAt?: Date | string | null
+    owner: UserCreateNestedOneWithoutOwnedLocationsInput
     inventoryItems?: InventoryItemCreateNestedManyWithoutLocationInput
     issueReports?: IssueReportCreateNestedManyWithoutAtLocationInput
     ressources?: RessourceCreateNestedManyWithoutLocationInput
@@ -22450,6 +22786,7 @@ export namespace Prisma {
     address: string
     phone: string
     setupCompletedAt?: Date | string | null
+    ownerId: string
     inventoryItems?: InventoryItemUncheckedCreateNestedManyWithoutLocationInput
     issueReports?: IssueReportUncheckedCreateNestedManyWithoutAtLocationInput
     ressources?: RessourceUncheckedCreateNestedManyWithoutLocationInput
@@ -22490,6 +22827,7 @@ export namespace Prisma {
     refreshTokens?: RefreshTokenUpdateManyWithoutUserNestedInput
     inviteTokens?: InviteTokenUpdateManyWithoutUserNestedInput
     userPositions?: UserPositionUpdateManyWithoutUserNestedInput
+    ownedLocations?: LocationUpdateManyWithoutOwnerNestedInput
   }
 
   export type UserUncheckedUpdateWithoutLocationsInput = {
@@ -22509,6 +22847,7 @@ export namespace Prisma {
     refreshTokens?: RefreshTokenUncheckedUpdateManyWithoutUserNestedInput
     inviteTokens?: InviteTokenUncheckedUpdateManyWithoutUserNestedInput
     userPositions?: UserPositionUncheckedUpdateManyWithoutUserNestedInput
+    ownedLocations?: LocationUncheckedUpdateManyWithoutOwnerNestedInput
   }
 
   export type LocationUpsertWithoutUsersInput = {
@@ -22528,6 +22867,7 @@ export namespace Prisma {
     address?: StringFieldUpdateOperationsInput | string
     phone?: StringFieldUpdateOperationsInput | string
     setupCompletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    owner?: UserUpdateOneRequiredWithoutOwnedLocationsNestedInput
     inventoryItems?: InventoryItemUpdateManyWithoutLocationNestedInput
     issueReports?: IssueReportUpdateManyWithoutAtLocationNestedInput
     ressources?: RessourceUpdateManyWithoutLocationNestedInput
@@ -22541,6 +22881,7 @@ export namespace Prisma {
     address?: StringFieldUpdateOperationsInput | string
     phone?: StringFieldUpdateOperationsInput | string
     setupCompletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ownerId?: StringFieldUpdateOperationsInput | string
     inventoryItems?: InventoryItemUncheckedUpdateManyWithoutLocationNestedInput
     issueReports?: IssueReportUncheckedUpdateManyWithoutAtLocationNestedInput
     ressources?: RessourceUncheckedUpdateManyWithoutLocationNestedInput
@@ -22565,6 +22906,7 @@ export namespace Prisma {
     ressources?: RessourceCreateNestedManyWithoutCreatedByInput
     refreshTokens?: RefreshTokenCreateNestedManyWithoutUserInput
     inviteTokens?: InviteTokenCreateNestedManyWithoutUserInput
+    ownedLocations?: LocationCreateNestedManyWithoutOwnerInput
   }
 
   export type UserUncheckedCreateWithoutUserPositionsInput = {
@@ -22584,6 +22926,7 @@ export namespace Prisma {
     ressources?: RessourceUncheckedCreateNestedManyWithoutCreatedByInput
     refreshTokens?: RefreshTokenUncheckedCreateNestedManyWithoutUserInput
     inviteTokens?: InviteTokenUncheckedCreateNestedManyWithoutUserInput
+    ownedLocations?: LocationUncheckedCreateNestedManyWithoutOwnerInput
   }
 
   export type UserCreateOrConnectWithoutUserPositionsInput = {
@@ -22640,6 +22983,7 @@ export namespace Prisma {
     ressources?: RessourceUpdateManyWithoutCreatedByNestedInput
     refreshTokens?: RefreshTokenUpdateManyWithoutUserNestedInput
     inviteTokens?: InviteTokenUpdateManyWithoutUserNestedInput
+    ownedLocations?: LocationUpdateManyWithoutOwnerNestedInput
   }
 
   export type UserUncheckedUpdateWithoutUserPositionsInput = {
@@ -22659,6 +23003,7 @@ export namespace Prisma {
     ressources?: RessourceUncheckedUpdateManyWithoutCreatedByNestedInput
     refreshTokens?: RefreshTokenUncheckedUpdateManyWithoutUserNestedInput
     inviteTokens?: InviteTokenUncheckedUpdateManyWithoutUserNestedInput
+    ownedLocations?: LocationUncheckedUpdateManyWithoutOwnerNestedInput
   }
 
   export type PositionUpsertWithoutUserPositionsInput = {
@@ -22705,6 +23050,7 @@ export namespace Prisma {
     refreshTokens?: RefreshTokenCreateNestedManyWithoutUserInput
     inviteTokens?: InviteTokenCreateNestedManyWithoutUserInput
     userPositions?: UserPositionCreateNestedManyWithoutUserInput
+    ownedLocations?: LocationCreateNestedManyWithoutOwnerInput
   }
 
   export type UserUncheckedCreateWithoutShiftAssignmentsInput = {
@@ -22724,6 +23070,7 @@ export namespace Prisma {
     refreshTokens?: RefreshTokenUncheckedCreateNestedManyWithoutUserInput
     inviteTokens?: InviteTokenUncheckedCreateNestedManyWithoutUserInput
     userPositions?: UserPositionUncheckedCreateNestedManyWithoutUserInput
+    ownedLocations?: LocationUncheckedCreateNestedManyWithoutOwnerInput
   }
 
   export type UserCreateOrConnectWithoutShiftAssignmentsInput = {
@@ -22836,6 +23183,7 @@ export namespace Prisma {
     refreshTokens?: RefreshTokenUpdateManyWithoutUserNestedInput
     inviteTokens?: InviteTokenUpdateManyWithoutUserNestedInput
     userPositions?: UserPositionUpdateManyWithoutUserNestedInput
+    ownedLocations?: LocationUpdateManyWithoutOwnerNestedInput
   }
 
   export type UserUncheckedUpdateWithoutShiftAssignmentsInput = {
@@ -22855,6 +23203,7 @@ export namespace Prisma {
     refreshTokens?: RefreshTokenUncheckedUpdateManyWithoutUserNestedInput
     inviteTokens?: InviteTokenUncheckedUpdateManyWithoutUserNestedInput
     userPositions?: UserPositionUncheckedUpdateManyWithoutUserNestedInput
+    ownedLocations?: LocationUncheckedUpdateManyWithoutOwnerNestedInput
   }
 
   export type PositionUpsertWithoutShiftAssignmentsInput = {
@@ -22933,6 +23282,7 @@ export namespace Prisma {
     refreshTokens?: RefreshTokenCreateNestedManyWithoutUserInput
     inviteTokens?: InviteTokenCreateNestedManyWithoutUserInput
     userPositions?: UserPositionCreateNestedManyWithoutUserInput
+    ownedLocations?: LocationCreateNestedManyWithoutOwnerInput
   }
 
   export type UserUncheckedCreateWithoutSwapRequestsSentInput = {
@@ -22952,6 +23302,7 @@ export namespace Prisma {
     refreshTokens?: RefreshTokenUncheckedCreateNestedManyWithoutUserInput
     inviteTokens?: InviteTokenUncheckedCreateNestedManyWithoutUserInput
     userPositions?: UserPositionUncheckedCreateNestedManyWithoutUserInput
+    ownedLocations?: LocationUncheckedCreateNestedManyWithoutOwnerInput
   }
 
   export type UserCreateOrConnectWithoutSwapRequestsSentInput = {
@@ -22976,6 +23327,7 @@ export namespace Prisma {
     refreshTokens?: RefreshTokenCreateNestedManyWithoutUserInput
     inviteTokens?: InviteTokenCreateNestedManyWithoutUserInput
     userPositions?: UserPositionCreateNestedManyWithoutUserInput
+    ownedLocations?: LocationCreateNestedManyWithoutOwnerInput
   }
 
   export type UserUncheckedCreateWithoutSwapRequestsReceivedInput = {
@@ -22995,6 +23347,7 @@ export namespace Prisma {
     refreshTokens?: RefreshTokenUncheckedCreateNestedManyWithoutUserInput
     inviteTokens?: InviteTokenUncheckedCreateNestedManyWithoutUserInput
     userPositions?: UserPositionUncheckedCreateNestedManyWithoutUserInput
+    ownedLocations?: LocationUncheckedCreateNestedManyWithoutOwnerInput
   }
 
   export type UserCreateOrConnectWithoutSwapRequestsReceivedInput = {
@@ -23084,6 +23437,7 @@ export namespace Prisma {
     refreshTokens?: RefreshTokenUpdateManyWithoutUserNestedInput
     inviteTokens?: InviteTokenUpdateManyWithoutUserNestedInput
     userPositions?: UserPositionUpdateManyWithoutUserNestedInput
+    ownedLocations?: LocationUpdateManyWithoutOwnerNestedInput
   }
 
   export type UserUncheckedUpdateWithoutSwapRequestsSentInput = {
@@ -23103,6 +23457,7 @@ export namespace Prisma {
     refreshTokens?: RefreshTokenUncheckedUpdateManyWithoutUserNestedInput
     inviteTokens?: InviteTokenUncheckedUpdateManyWithoutUserNestedInput
     userPositions?: UserPositionUncheckedUpdateManyWithoutUserNestedInput
+    ownedLocations?: LocationUncheckedUpdateManyWithoutOwnerNestedInput
   }
 
   export type UserUpsertWithoutSwapRequestsReceivedInput = {
@@ -23133,6 +23488,7 @@ export namespace Prisma {
     refreshTokens?: RefreshTokenUpdateManyWithoutUserNestedInput
     inviteTokens?: InviteTokenUpdateManyWithoutUserNestedInput
     userPositions?: UserPositionUpdateManyWithoutUserNestedInput
+    ownedLocations?: LocationUpdateManyWithoutOwnerNestedInput
   }
 
   export type UserUncheckedUpdateWithoutSwapRequestsReceivedInput = {
@@ -23152,6 +23508,7 @@ export namespace Prisma {
     refreshTokens?: RefreshTokenUncheckedUpdateManyWithoutUserNestedInput
     inviteTokens?: InviteTokenUncheckedUpdateManyWithoutUserNestedInput
     userPositions?: UserPositionUncheckedUpdateManyWithoutUserNestedInput
+    ownedLocations?: LocationUncheckedUpdateManyWithoutOwnerNestedInput
   }
 
   export type ShiftAssignmentUpsertWithoutRequesterShiftInput = {
@@ -23227,6 +23584,7 @@ export namespace Prisma {
     phone: string
     setupCompletedAt?: Date | string | null
     users?: UserLocationCreateNestedManyWithoutLocationInput
+    owner: UserCreateNestedOneWithoutOwnedLocationsInput
     issueReports?: IssueReportCreateNestedManyWithoutAtLocationInput
     ressources?: RessourceCreateNestedManyWithoutLocationInput
     position?: PositionCreateNestedManyWithoutAtLocationInput
@@ -23239,6 +23597,7 @@ export namespace Prisma {
     address: string
     phone: string
     setupCompletedAt?: Date | string | null
+    ownerId: string
     users?: UserLocationUncheckedCreateNestedManyWithoutLocationInput
     issueReports?: IssueReportUncheckedCreateNestedManyWithoutAtLocationInput
     ressources?: RessourceUncheckedCreateNestedManyWithoutLocationInput
@@ -23295,6 +23654,7 @@ export namespace Prisma {
     phone?: StringFieldUpdateOperationsInput | string
     setupCompletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     users?: UserLocationUpdateManyWithoutLocationNestedInput
+    owner?: UserUpdateOneRequiredWithoutOwnedLocationsNestedInput
     issueReports?: IssueReportUpdateManyWithoutAtLocationNestedInput
     ressources?: RessourceUpdateManyWithoutLocationNestedInput
     position?: PositionUpdateManyWithoutAtLocationNestedInput
@@ -23307,6 +23667,7 @@ export namespace Prisma {
     address?: StringFieldUpdateOperationsInput | string
     phone?: StringFieldUpdateOperationsInput | string
     setupCompletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ownerId?: StringFieldUpdateOperationsInput | string
     users?: UserLocationUncheckedUpdateManyWithoutLocationNestedInput
     issueReports?: IssueReportUncheckedUpdateManyWithoutAtLocationNestedInput
     ressources?: RessourceUncheckedUpdateManyWithoutLocationNestedInput
@@ -23372,6 +23733,7 @@ export namespace Prisma {
     refreshTokens?: RefreshTokenCreateNestedManyWithoutUserInput
     inviteTokens?: InviteTokenCreateNestedManyWithoutUserInput
     userPositions?: UserPositionCreateNestedManyWithoutUserInput
+    ownedLocations?: LocationCreateNestedManyWithoutOwnerInput
   }
 
   export type UserUncheckedCreateWithoutInventoryFlagsInput = {
@@ -23391,6 +23753,7 @@ export namespace Prisma {
     refreshTokens?: RefreshTokenUncheckedCreateNestedManyWithoutUserInput
     inviteTokens?: InviteTokenUncheckedCreateNestedManyWithoutUserInput
     userPositions?: UserPositionUncheckedCreateNestedManyWithoutUserInput
+    ownedLocations?: LocationUncheckedCreateNestedManyWithoutOwnerInput
   }
 
   export type UserCreateOrConnectWithoutInventoryFlagsInput = {
@@ -23457,6 +23820,7 @@ export namespace Prisma {
     refreshTokens?: RefreshTokenUpdateManyWithoutUserNestedInput
     inviteTokens?: InviteTokenUpdateManyWithoutUserNestedInput
     userPositions?: UserPositionUpdateManyWithoutUserNestedInput
+    ownedLocations?: LocationUpdateManyWithoutOwnerNestedInput
   }
 
   export type UserUncheckedUpdateWithoutInventoryFlagsInput = {
@@ -23476,6 +23840,7 @@ export namespace Prisma {
     refreshTokens?: RefreshTokenUncheckedUpdateManyWithoutUserNestedInput
     inviteTokens?: InviteTokenUncheckedUpdateManyWithoutUserNestedInput
     userPositions?: UserPositionUncheckedUpdateManyWithoutUserNestedInput
+    ownedLocations?: LocationUncheckedUpdateManyWithoutOwnerNestedInput
   }
 
   export type UserCreateWithoutIssueReportsInput = {
@@ -23495,6 +23860,7 @@ export namespace Prisma {
     refreshTokens?: RefreshTokenCreateNestedManyWithoutUserInput
     inviteTokens?: InviteTokenCreateNestedManyWithoutUserInput
     userPositions?: UserPositionCreateNestedManyWithoutUserInput
+    ownedLocations?: LocationCreateNestedManyWithoutOwnerInput
   }
 
   export type UserUncheckedCreateWithoutIssueReportsInput = {
@@ -23514,6 +23880,7 @@ export namespace Prisma {
     refreshTokens?: RefreshTokenUncheckedCreateNestedManyWithoutUserInput
     inviteTokens?: InviteTokenUncheckedCreateNestedManyWithoutUserInput
     userPositions?: UserPositionUncheckedCreateNestedManyWithoutUserInput
+    ownedLocations?: LocationUncheckedCreateNestedManyWithoutOwnerInput
   }
 
   export type UserCreateOrConnectWithoutIssueReportsInput = {
@@ -23528,6 +23895,7 @@ export namespace Prisma {
     phone: string
     setupCompletedAt?: Date | string | null
     users?: UserLocationCreateNestedManyWithoutLocationInput
+    owner: UserCreateNestedOneWithoutOwnedLocationsInput
     inventoryItems?: InventoryItemCreateNestedManyWithoutLocationInput
     ressources?: RessourceCreateNestedManyWithoutLocationInput
     position?: PositionCreateNestedManyWithoutAtLocationInput
@@ -23540,6 +23908,7 @@ export namespace Prisma {
     address: string
     phone: string
     setupCompletedAt?: Date | string | null
+    ownerId: string
     users?: UserLocationUncheckedCreateNestedManyWithoutLocationInput
     inventoryItems?: InventoryItemUncheckedCreateNestedManyWithoutLocationInput
     ressources?: RessourceUncheckedCreateNestedManyWithoutLocationInput
@@ -23580,6 +23949,7 @@ export namespace Prisma {
     refreshTokens?: RefreshTokenUpdateManyWithoutUserNestedInput
     inviteTokens?: InviteTokenUpdateManyWithoutUserNestedInput
     userPositions?: UserPositionUpdateManyWithoutUserNestedInput
+    ownedLocations?: LocationUpdateManyWithoutOwnerNestedInput
   }
 
   export type UserUncheckedUpdateWithoutIssueReportsInput = {
@@ -23599,6 +23969,7 @@ export namespace Prisma {
     refreshTokens?: RefreshTokenUncheckedUpdateManyWithoutUserNestedInput
     inviteTokens?: InviteTokenUncheckedUpdateManyWithoutUserNestedInput
     userPositions?: UserPositionUncheckedUpdateManyWithoutUserNestedInput
+    ownedLocations?: LocationUncheckedUpdateManyWithoutOwnerNestedInput
   }
 
   export type LocationUpsertWithoutIssueReportsInput = {
@@ -23619,6 +23990,7 @@ export namespace Prisma {
     phone?: StringFieldUpdateOperationsInput | string
     setupCompletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     users?: UserLocationUpdateManyWithoutLocationNestedInput
+    owner?: UserUpdateOneRequiredWithoutOwnedLocationsNestedInput
     inventoryItems?: InventoryItemUpdateManyWithoutLocationNestedInput
     ressources?: RessourceUpdateManyWithoutLocationNestedInput
     position?: PositionUpdateManyWithoutAtLocationNestedInput
@@ -23631,6 +24003,7 @@ export namespace Prisma {
     address?: StringFieldUpdateOperationsInput | string
     phone?: StringFieldUpdateOperationsInput | string
     setupCompletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ownerId?: StringFieldUpdateOperationsInput | string
     users?: UserLocationUncheckedUpdateManyWithoutLocationNestedInput
     inventoryItems?: InventoryItemUncheckedUpdateManyWithoutLocationNestedInput
     ressources?: RessourceUncheckedUpdateManyWithoutLocationNestedInput
@@ -23655,6 +24028,7 @@ export namespace Prisma {
     refreshTokens?: RefreshTokenCreateNestedManyWithoutUserInput
     inviteTokens?: InviteTokenCreateNestedManyWithoutUserInput
     userPositions?: UserPositionCreateNestedManyWithoutUserInput
+    ownedLocations?: LocationCreateNestedManyWithoutOwnerInput
   }
 
   export type UserUncheckedCreateWithoutRessourcesInput = {
@@ -23674,6 +24048,7 @@ export namespace Prisma {
     refreshTokens?: RefreshTokenUncheckedCreateNestedManyWithoutUserInput
     inviteTokens?: InviteTokenUncheckedCreateNestedManyWithoutUserInput
     userPositions?: UserPositionUncheckedCreateNestedManyWithoutUserInput
+    ownedLocations?: LocationUncheckedCreateNestedManyWithoutOwnerInput
   }
 
   export type UserCreateOrConnectWithoutRessourcesInput = {
@@ -23688,6 +24063,7 @@ export namespace Prisma {
     phone: string
     setupCompletedAt?: Date | string | null
     users?: UserLocationCreateNestedManyWithoutLocationInput
+    owner: UserCreateNestedOneWithoutOwnedLocationsInput
     inventoryItems?: InventoryItemCreateNestedManyWithoutLocationInput
     issueReports?: IssueReportCreateNestedManyWithoutAtLocationInput
     position?: PositionCreateNestedManyWithoutAtLocationInput
@@ -23700,6 +24076,7 @@ export namespace Prisma {
     address: string
     phone: string
     setupCompletedAt?: Date | string | null
+    ownerId: string
     users?: UserLocationUncheckedCreateNestedManyWithoutLocationInput
     inventoryItems?: InventoryItemUncheckedCreateNestedManyWithoutLocationInput
     issueReports?: IssueReportUncheckedCreateNestedManyWithoutAtLocationInput
@@ -23740,6 +24117,7 @@ export namespace Prisma {
     refreshTokens?: RefreshTokenUpdateManyWithoutUserNestedInput
     inviteTokens?: InviteTokenUpdateManyWithoutUserNestedInput
     userPositions?: UserPositionUpdateManyWithoutUserNestedInput
+    ownedLocations?: LocationUpdateManyWithoutOwnerNestedInput
   }
 
   export type UserUncheckedUpdateWithoutRessourcesInput = {
@@ -23759,6 +24137,7 @@ export namespace Prisma {
     refreshTokens?: RefreshTokenUncheckedUpdateManyWithoutUserNestedInput
     inviteTokens?: InviteTokenUncheckedUpdateManyWithoutUserNestedInput
     userPositions?: UserPositionUncheckedUpdateManyWithoutUserNestedInput
+    ownedLocations?: LocationUncheckedUpdateManyWithoutOwnerNestedInput
   }
 
   export type LocationUpsertWithoutRessourcesInput = {
@@ -23779,6 +24158,7 @@ export namespace Prisma {
     phone?: StringFieldUpdateOperationsInput | string
     setupCompletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     users?: UserLocationUpdateManyWithoutLocationNestedInput
+    owner?: UserUpdateOneRequiredWithoutOwnedLocationsNestedInput
     inventoryItems?: InventoryItemUpdateManyWithoutLocationNestedInput
     issueReports?: IssueReportUpdateManyWithoutAtLocationNestedInput
     position?: PositionUpdateManyWithoutAtLocationNestedInput
@@ -23791,6 +24171,7 @@ export namespace Prisma {
     address?: StringFieldUpdateOperationsInput | string
     phone?: StringFieldUpdateOperationsInput | string
     setupCompletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ownerId?: StringFieldUpdateOperationsInput | string
     users?: UserLocationUncheckedUpdateManyWithoutLocationNestedInput
     inventoryItems?: InventoryItemUncheckedUpdateManyWithoutLocationNestedInput
     issueReports?: IssueReportUncheckedUpdateManyWithoutAtLocationNestedInput
@@ -23805,6 +24186,7 @@ export namespace Prisma {
     phone: string
     setupCompletedAt?: Date | string | null
     users?: UserLocationCreateNestedManyWithoutLocationInput
+    owner: UserCreateNestedOneWithoutOwnedLocationsInput
     inventoryItems?: InventoryItemCreateNestedManyWithoutLocationInput
     issueReports?: IssueReportCreateNestedManyWithoutAtLocationInput
     ressources?: RessourceCreateNestedManyWithoutLocationInput
@@ -23817,6 +24199,7 @@ export namespace Prisma {
     address: string
     phone: string
     setupCompletedAt?: Date | string | null
+    ownerId: string
     users?: UserLocationUncheckedCreateNestedManyWithoutLocationInput
     inventoryItems?: InventoryItemUncheckedCreateNestedManyWithoutLocationInput
     issueReports?: IssueReportUncheckedCreateNestedManyWithoutAtLocationInput
@@ -23897,6 +24280,7 @@ export namespace Prisma {
     phone?: StringFieldUpdateOperationsInput | string
     setupCompletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     users?: UserLocationUpdateManyWithoutLocationNestedInput
+    owner?: UserUpdateOneRequiredWithoutOwnedLocationsNestedInput
     inventoryItems?: InventoryItemUpdateManyWithoutLocationNestedInput
     issueReports?: IssueReportUpdateManyWithoutAtLocationNestedInput
     ressources?: RessourceUpdateManyWithoutLocationNestedInput
@@ -23909,6 +24293,7 @@ export namespace Prisma {
     address?: StringFieldUpdateOperationsInput | string
     phone?: StringFieldUpdateOperationsInput | string
     setupCompletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ownerId?: StringFieldUpdateOperationsInput | string
     users?: UserLocationUncheckedUpdateManyWithoutLocationNestedInput
     inventoryItems?: InventoryItemUncheckedUpdateManyWithoutLocationNestedInput
     issueReports?: IssueReportUncheckedUpdateManyWithoutAtLocationNestedInput
@@ -24222,6 +24607,14 @@ export namespace Prisma {
     positionId: string
   }
 
+  export type LocationCreateManyOwnerInput = {
+    id?: string
+    name: string
+    address: string
+    phone: string
+    setupCompletedAt?: Date | string | null
+  }
+
   export type ShiftAssignmentUpdateWithoutEmployeeInput = {
     id?: StringFieldUpdateOperationsInput | string
     date?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -24464,6 +24857,42 @@ export namespace Prisma {
 
   export type UserPositionUncheckedUpdateManyWithoutUserInput = {
     positionId?: StringFieldUpdateOperationsInput | string
+  }
+
+  export type LocationUpdateWithoutOwnerInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    address?: StringFieldUpdateOperationsInput | string
+    phone?: StringFieldUpdateOperationsInput | string
+    setupCompletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    users?: UserLocationUpdateManyWithoutLocationNestedInput
+    inventoryItems?: InventoryItemUpdateManyWithoutLocationNestedInput
+    issueReports?: IssueReportUpdateManyWithoutAtLocationNestedInput
+    ressources?: RessourceUpdateManyWithoutLocationNestedInput
+    position?: PositionUpdateManyWithoutAtLocationNestedInput
+    inviteTokens?: InviteTokenUpdateManyWithoutLocationNestedInput
+  }
+
+  export type LocationUncheckedUpdateWithoutOwnerInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    address?: StringFieldUpdateOperationsInput | string
+    phone?: StringFieldUpdateOperationsInput | string
+    setupCompletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    users?: UserLocationUncheckedUpdateManyWithoutLocationNestedInput
+    inventoryItems?: InventoryItemUncheckedUpdateManyWithoutLocationNestedInput
+    issueReports?: IssueReportUncheckedUpdateManyWithoutAtLocationNestedInput
+    ressources?: RessourceUncheckedUpdateManyWithoutLocationNestedInput
+    position?: PositionUncheckedUpdateManyWithoutAtLocationNestedInput
+    inviteTokens?: InviteTokenUncheckedUpdateManyWithoutLocationNestedInput
+  }
+
+  export type LocationUncheckedUpdateManyWithoutOwnerInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    address?: StringFieldUpdateOperationsInput | string
+    phone?: StringFieldUpdateOperationsInput | string
+    setupCompletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
 
   export type ShiftSwapRequestCreateManyRequesterShiftInput = {

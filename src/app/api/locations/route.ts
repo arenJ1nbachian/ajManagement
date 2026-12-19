@@ -33,6 +33,7 @@ export const POST = async (request: NextRequest) => {
         name: name.trim(),
         address: address.trim(),
         phone: phone.trim(),
+        ownerId: user.userId,
         users: {
           create: { status: "active", userId: user.userId, role: "owner" },
         },

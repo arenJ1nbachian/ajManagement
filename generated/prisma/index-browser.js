@@ -125,7 +125,8 @@ exports.Prisma.LocationScalarFieldEnum = {
   name: 'name',
   address: 'address',
   phone: 'phone',
-  setupCompletedAt: 'setupCompletedAt'
+  setupCompletedAt: 'setupCompletedAt',
+  ownerId: 'ownerId'
 };
 
 exports.Prisma.UserScalarFieldEnum = {
