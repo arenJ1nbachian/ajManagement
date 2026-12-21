@@ -1,13 +1,14 @@
+import { getRestaurantAccess } from "@/lib/permissions/access";
+import { canCompleteRestaurantSetup } from "@/lib/permissions/policies";
 import { prisma } from "@/lib/prisma";
 import { getTokenUser } from "@/lib/tokens";
-import { $Enums } from "@generated/prisma";
 import { NextRequest, NextResponse } from "next/server";
 
 export const POST = async (request: NextRequest) => {
   const user = getTokenUser(request);
 
   if (!user)
-    return NextResponse.json({ message: "Not signed in" }, { status: 401 }); // If the server cannot identify the user behind this request return 401
+    return NextResponse.json({ message: "Not signed in" }, { status: 401 });
 
   try {
     const body = await request.json();
@@ -20,21 +21,21 @@ export const POST = async (request: NextRequest) => {
         { status: 400 },
       );
 
-    const userLocation = await prisma.userLocation.findUnique({
-      where: { userId_locationId: { locationId, userId: user.userId } },
-    });
+    // Only the owner of this restaurant can finish setup.
+    const access = await getRestaurantAccess(user.userId, locationId);
 
-    if (!userLocation)
+    if (access === null || !canCompleteRestaurantSetup(access))
       return NextResponse.json(
-        { message: "You don't have access to this restaurant" },
+        {
+          message:
+            "You don't have permission to complete the setup for this restaurant.",
+        },
         { status: 403 },
       );
 
-    if (userLocation.role !== $Enums.Role.owner)
-      return NextResponse.json({ message: "Unauthorized" }, { status: 403 }); // If the role is not an owner, return status 403
-
+    // Save when the owner finished setup.
     const updatedLocation = await prisma.location.update({
-      where: { id: userLocation.locationId },
+      where: { id: locationId },
       data: { setupCompletedAt: new Date() },
     });
 
