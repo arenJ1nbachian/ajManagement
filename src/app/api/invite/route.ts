@@ -1,16 +1,17 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import bcrypt from "bcryptjs";
+import { getTokenUser } from "@/lib/tokens";
+import { isNonEmptyString, parseJsonBody } from "@/lib/validation";
 
-// Endpoint for when a user clicks on the invite link.
+// Check the link and show who the invitation is for without using it up.
 export const GET = async (request: NextRequest) => {
   try {
     const searchParams = request.nextUrl.searchParams;
 
-    // Retreive the invite token from the search param
     const inviteString = searchParams.get("invite");
 
-    if (!inviteString)
+    if (!isNonEmptyString(inviteString))
       return NextResponse.json(
         { message: "Please provide an invite string" },
         { status: 400 },
@@ -27,7 +28,6 @@ export const GET = async (request: NextRequest) => {
         { status: 400 },
       );
 
-    // If the invite token has already been used (e.g. account is already been finalized and created)
     if (inviteToken.used) {
       return NextResponse.json(
         { message: "Invite token has already been used" },
@@ -35,7 +35,6 @@ export const GET = async (request: NextRequest) => {
       );
     }
 
-    // If the link is expired
     if (inviteToken.expiresAt < new Date()) {
       return NextResponse.json(
         { message: "Invite token has expired" },
@@ -51,6 +50,7 @@ export const GET = async (request: NextRequest) => {
       { status: 200 },
     );
   } catch (e) {
+    console.error("Failed to retrieve invitation", e);
     return NextResponse.json(
       { message: "Internal Server Error" },
       { status: 500 },
@@ -58,16 +58,22 @@ export const GET = async (request: NextRequest) => {
   }
 };
 
-// Endpoint for when the user finalizes their account. The invite token in the db contains the relevant user in question.
-// From there a hashed version of their entered password gets stored and the invite token get invalidated which prevent
-// the same link to be used again
+// Accept the invitation and join the restaurant.
 export const POST = async (request: NextRequest) => {
-  const body = await request.json();
-
-  const { password, inviteString } = body;
+  let passwordHash: string | null = null;
 
   try {
-    if (!inviteString)
+    const body = await parseJsonBody(request);
+
+    if (!body)
+      return NextResponse.json(
+        { message: "Invalid request body" },
+        { status: 400 },
+      );
+
+    const { password, inviteString } = body;
+
+    if (!isNonEmptyString(inviteString))
       return NextResponse.json(
         { message: "Please provide an invite string" },
         { status: 400 },
@@ -83,7 +89,6 @@ export const POST = async (request: NextRequest) => {
         { status: 400 },
       );
 
-    // If the invite token has already been used (e.g. account is already been finalized and created)
     if (inviteToken.used) {
       return NextResponse.json(
         { message: "Invite token has already been used" },
@@ -91,7 +96,6 @@ export const POST = async (request: NextRequest) => {
       );
     }
 
-    // If the link is expired
     if (inviteToken.expiresAt < new Date()) {
       return NextResponse.json(
         { message: "Invite token has expired" },
@@ -103,32 +107,69 @@ export const POST = async (request: NextRequest) => {
       where: { id: inviteToken.userId },
     });
 
-    if (!user?.passwordHash) {
-      if (!password)
+    if (!user)
+      return NextResponse.json({ message: "User not found" }, { status: 404 });
+
+    // Someone setting up an account for the first time needs a password.
+    if (!user.passwordHash) {
+      if (!isNonEmptyString(password))
         return NextResponse.json(
           { message: "Password not provided" },
           { status: 400 },
         );
 
-      // Hash the password
-      const passwordHash = await bcrypt.hash(password, 10);
+      passwordHash = await bcrypt.hash(password, 10);
+    } else {
+      // For an existing account, the person signed in must match the invite.
+      const authenticatedUser = getTokenUser(request);
 
-      await prisma.user.update({
-        where: { id: inviteToken.userId },
-        data: { passwordHash },
-      });
+      if (!authenticatedUser)
+        return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
+      if (authenticatedUser.userId !== inviteToken.userId)
+        return NextResponse.json({ message: "Unauthorized" }, { status: 403 });
     }
 
-    // Mark the status of a user belonging to the location in question as active
-    await prisma.userLocation.updateMany({
-      where: { userId: inviteToken.userId, locationId: inviteToken.lid },
-      data: { status: "active" },
-    });
+    // Keep these changes together. If any step throws an error, undo them all.
+    await prisma.$transaction(async (tx) => {
+      if (passwordHash !== null) {
+        // Another invite may have set the password while we waited. Never replace it.
+        const userUpdateResult = await tx.user.updateMany({
+          where: { id: user.id, passwordHash: null },
+          data: { passwordHash },
+        });
 
-    // Invalidate the token by setting used to true
-    await prisma.inviteToken.update({
-      where: { id: inviteToken.id },
-      data: { used: true },
+        if (userUpdateResult.count === 0)
+          throw new Error("INVITATION_NO_LONGER_VALID");
+      }
+
+      // Only a pending invite can make someone active here.
+      const userLocationUpdateResult = await tx.userLocation.updateMany({
+        where: {
+          userId: inviteToken.userId,
+          locationId: inviteToken.lid,
+          status: "pending",
+        },
+        data: { status: "active" },
+      });
+
+      if (userLocationUpdateResult.count === 0) {
+        throw new Error("INVITATION_NO_LONGER_VALID");
+      }
+
+      // Check the link again before marking it used. It may have expired or changed.
+      const tokenUpdateResult = await tx.inviteToken.updateMany({
+        where: {
+          id: inviteToken.id,
+          token: inviteString,
+          used: false,
+          expiresAt: { gt: new Date() },
+        },
+        data: { used: true },
+      });
+
+      if (tokenUpdateResult.count === 0) {
+        throw new Error("INVITATION_NO_LONGER_VALID");
+      }
     });
 
     return NextResponse.json(
@@ -136,6 +177,17 @@ export const POST = async (request: NextRequest) => {
       { status: 200 },
     );
   } catch (e) {
+    console.error("Failed to accept invitation:", e);
+    // Tell the caller when the invite can no longer be accepted.
+    if (e instanceof Error && e.message === "INVITATION_NO_LONGER_VALID") {
+      return NextResponse.json(
+        {
+          message: "This invitation is no longer valid.",
+        },
+        { status: 409 },
+      );
+    }
+
     return NextResponse.json(
       { message: "Internal Server Error" },
       { status: 500 },

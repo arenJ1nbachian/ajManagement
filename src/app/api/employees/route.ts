@@ -4,6 +4,13 @@ import { $Enums, Role } from "@generated/prisma";
 import crypto from "crypto";
 import { Resend } from "resend";
 import { getTokenUser } from "@/lib/tokens";
+import { isNonEmptyString } from "@/lib/validation";
+import { getRestaurantAccess } from "@/lib/permissions/access";
+import {
+  canDeactivateStaff,
+  canManageInvitation,
+  canViewStaffDirectory,
+} from "@/lib/permissions/policies";
 
 interface InitialInformation {
   firstname: string;
@@ -15,14 +22,12 @@ interface InitialInformation {
   positionIds?: string[];
 }
 
-// Endpoint for when an owner or manager adds an employee to a location.
-// An account gets created in the database without a password
-// An invite token gets created and an email gets sent to the employee with a link to an endpoint to confirm their account
+// Invite someone to join this restaurant as an employee or manager.
 export const POST = async (request: NextRequest) => {
   const user = getTokenUser(request);
 
   if (!user)
-    return NextResponse.json({ message: "Not signed in" }, { status: 401 }); // If the server cannot identify the user behind this request return 401
+    return NextResponse.json({ message: "Not signed in" }, { status: 401 });
 
   try {
     const body: InitialInformation = await request.json();
@@ -52,36 +57,11 @@ export const POST = async (request: NextRequest) => {
         { status: 400 },
       );
 
-    const userLocation = await prisma.userLocation.findUnique({
-      where: { userId_locationId: { locationId: lid, userId: user.userId } },
-      include: { location: { select: { name: true } } },
-    });
-
-    if (!userLocation)
-      return NextResponse.json(
-        { message: "You don't have access to this restaurant" },
-        { status: 403 },
-      );
-
-    if (userLocation.role === $Enums.Role.employee) {
-      return NextResponse.json(
-        { message: "Only owners and managers can invite people" },
-        { status: 403 },
-      ); // Only owners and managers can create employee's
-    }
-
-    // If the access level for the person being invited is something other than an employee or manager
+    // An invitation cannot make someone an owner.
     if (role !== $Enums.Role.employee && role !== $Enums.Role.manager)
       return NextResponse.json(
         { message: "Role must be employee or manager" },
         { status: 400 },
-      );
-
-    // If the access level for the person being invited is a manager with the sender of the invitation being someone other than an owner
-    if (role === $Enums.Role.manager && userLocation.role !== $Enums.Role.owner)
-      return NextResponse.json(
-        { message: "Only the owner can invite managers" },
-        { status: 403 },
       );
 
     if (!firstname || !lastname || !email)
@@ -90,6 +70,29 @@ export const POST = async (request: NextRequest) => {
         { status: 400 },
       );
 
+    const access = await getRestaurantAccess(user.userId, lid);
+
+    // Check who can send an invite for the chosen role.
+    if (!access || !canManageInvitation(access, role))
+      return NextResponse.json(
+        {
+          message: "You don't have permission to invite this person.",
+        },
+        { status: 403 },
+      );
+
+    const restaurant = await prisma.location.findUnique({
+      where: { id: lid },
+      select: { name: true },
+    });
+
+    if (!restaurant)
+      return NextResponse.json(
+        { message: "Restaurant not found" },
+        { status: 404 },
+      );
+
+    // Every position must belong to this restaurant.
     const validPositionCount = await prisma.position.count({
       where: { id: { in: positionIds }, locationId: lid },
     });
@@ -103,6 +106,7 @@ export const POST = async (request: NextRequest) => {
       );
 
     let isNewUser = false;
+    // Reuse the same account when someone works at several restaurants.
     let invitedUser = await prisma.user.findUnique({ where: { email } });
 
     if (invitedUser) {
@@ -126,25 +130,26 @@ export const POST = async (request: NextRequest) => {
       });
     }
 
+    // People who already have a password can sign in with it.
     const hasAccount = !!invitedUser.passwordHash;
-    const restaurantName = userLocation.location.name;
 
     const subject = hasAccount
-      ? `Join ${restaurantName} on ajManagement`
-      : `You've been invited to ${restaurantName}}`;
+      ? `Join ${restaurant.name} on ajManagement`
+      : `You've been invited to ${restaurant.name}`;
 
     const heading = hasAccount
       ? `${invitedUser.firstname}, you've been added to a new team.`
       : `You've been invited, ${invitedUser.firstname}.`;
 
     const bodyText = hasAccount
-      ? `${restaurantName} added you to their team. Sign in with your existing account to join.`
-      : `${restaurantName} added you to their team on ajManagement. Set up your account to see your shifts.`;
+      ? `${restaurant.name} added you to their team. Sign in with your existing account to join.`
+      : `${restaurant.name} added you to their team on ajManagement. Set up your account to see your shifts.`;
 
     const buttonText = hasAccount
-      ? `Join ${restaurantName}`
+      ? `Join ${restaurant.name}`
       : "Set up your account";
 
+    // Staff access starts when the person accepts the invitation.
     await prisma.userLocation.create({
       data: {
         userId: invitedUser.id,
@@ -162,6 +167,7 @@ export const POST = async (request: NextRequest) => {
       skipDuplicates: true,
     });
 
+    // Give each invitation its own link that expires in 48 hours.
     const token = crypto.randomBytes(32).toString("hex");
 
     const inviteToken = await prisma.inviteToken.create({
@@ -177,7 +183,7 @@ export const POST = async (request: NextRequest) => {
 
     const resend = new Resend(process.env.RESEND_API_KEY);
 
-    const { data, error } = await resend.emails.send({
+    const { error } = await resend.emails.send({
       from: "noreply@ajmanagement.ca",
       to: email,
       subject: `${subject}`,
@@ -246,6 +252,7 @@ export const POST = async (request: NextRequest) => {
 `,
     });
 
+    // If the email service reports a problem, try to undo the invite.
     if (error) {
       await prisma.inviteToken.delete({ where: { id: inviteToken.id } });
       await prisma.userLocation.delete({
@@ -277,22 +284,34 @@ export const POST = async (request: NextRequest) => {
   }
 };
 
-// Retreives all employees at a given location and return the status of the employee along with relevant information such
-// as their first and last name, email address, phone number and their job title
+// Only owners and active managers can see staff contact details.
 export const GET = async (request: NextRequest) => {
-  const searchParams = request.nextUrl.searchParams;
+  const user = getTokenUser(request);
+
+  if (!user)
+    return NextResponse.json({ message: "Not signed in" }, { status: 401 });
 
   try {
-    const lid = searchParams.get("locationId");
+    const searchParams = request.nextUrl.searchParams;
 
-    if (!lid)
+    const locationId = searchParams.get("locationId");
+
+    if (!isNonEmptyString(locationId))
       return NextResponse.json(
-        { message: "No locationId provided" },
+        { message: "Missing required parameters" },
         { status: 400 },
       );
 
+    const access = await getRestaurantAccess(user.userId, locationId);
+
+    if (!access || !canViewStaffDirectory(access))
+      return NextResponse.json(
+        { message: "You don't have permission to view the staff directory." },
+        { status: 403 },
+      );
+
     const usersAtLocation = await prisma.userLocation.findMany({
-      where: { locationId: lid },
+      where: { locationId },
       select: {
         status: true,
         role: true,
@@ -310,6 +329,7 @@ export const GET = async (request: NextRequest) => {
 
     return NextResponse.json(usersAtLocation, { status: 200 });
   } catch (e) {
+    console.error("Failed to retrieve staff directory", e);
     return NextResponse.json(
       { message: "Internal Server Error" },
       { status: 500 },
@@ -317,23 +337,68 @@ export const GET = async (request: NextRequest) => {
   }
 };
 
-// Removes an employee at a given location
+// Mark the person inactive here. Keep their account and past shifts.
 export const DELETE = async (request: NextRequest) => {
+  const user = getTokenUser(request);
+
+  if (!user)
+    return NextResponse.json({ message: "Not signed in" }, { status: 401 });
+
   try {
     const body = await request.json();
 
-    const { uid, lid } = body;
+    const { uid: employeeId, lid: locationId } = body;
 
-    if (!uid || !lid)
+    if (!isNonEmptyString(employeeId) || !isNonEmptyString(locationId))
       return NextResponse.json(
         { message: "Missing required parameters" },
         { status: 400 },
       );
-    await prisma.userLocation.deleteMany({
-      where: { userId: uid, locationId: lid },
+
+    // Look up both people at the same restaurant. Either lookup can finish first.
+    const [access, targetAccess] = await Promise.all([
+      getRestaurantAccess(user.userId, locationId),
+      getRestaurantAccess(employeeId, locationId),
+    ]);
+
+    if (
+      !access ||
+      !targetAccess ||
+      !canDeactivateStaff(access, targetAccess) ||
+      !targetAccess.staffRole
+    )
+      return NextResponse.json(
+        { message: "You don't have permission to remove this employee." },
+        { status: 403 },
+      );
+
+    // Only change an active record. Another request may have changed it already.
+    const result = await prisma.userLocation.updateMany({
+      where: {
+        userId: employeeId,
+        locationId,
+        status: "active",
+        role: targetAccess.staffRole,
+      },
+      data: { status: "inactive" },
     });
-    return NextResponse.json({ message: "User Deleted" }, { status: 200 });
+
+    if (result.count === 0) {
+      return NextResponse.json(
+        {
+          message:
+            "This employee's membership has changed. Please refresh and try again.",
+        },
+        { status: 409 },
+      );
+    }
+
+    return NextResponse.json(
+      { message: "Employee deactivated successfully" },
+      { status: 200 },
+    );
   } catch (e) {
+    console.error("Failed to deactivate employee", e);
     return NextResponse.json(
       { message: "Internal Server Error" },
       { status: 500 },
